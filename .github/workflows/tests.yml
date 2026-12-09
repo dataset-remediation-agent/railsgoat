@@ -1,0 +1,30 @@
+name: Tests
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+permissions:
+  contents: read
+
+jobs:
+  unit-tests:
+    runs-on: ubuntu-latest
+    container: ruby:3.4.1
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install
+        shell: bash
+        run: |
+          bundle config set without 'mysql openshift' && bundle install --jobs 4 --retry 3
+      - name: Build
+        shell: bash
+        run: |
+          RAILS_ENV=test bundle exec rails db:create db:migrate
+      - name: Run unit tests
+        shell: bash
+        run: |
+          RAILS_ENV=test RAILSGOAT_MAINTAINER=true bundle exec rspec spec/models spec/mailers spec/lib spec/helpers spec/controllers
