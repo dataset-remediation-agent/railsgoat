@@ -424,7 +424,7 @@
 <%
 if cookies[:font]
 %>
-    body { font-size:<%= raw cookies[:font] %> !important;}
+    body { font-size:<%= { "8pt" => "8pt", "200%" => "200%" }[cookies[:font]] %> !important;}
 <%
 end
 %>
