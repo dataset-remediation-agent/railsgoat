@@ -22,9 +22,9 @@ class BenefitFormsController < ApplicationController
        return redirect_to user_benefit_forms_path(user_id: current_user.id)
      end
 
-     directory = File.realpath(directory)
-     file = File.realpath(File.basename(path), directory)
-     unless File.dirname(file) == directory && File.file?(file)
+     root = File.realpath(directory)
+     file = File.realpath(path, Rails.root)
+     unless File.dirname(file) == root && file.start_with?(root + File::SEPARATOR) && File.file?(file)
        return redirect_to user_benefit_forms_path(user_id: current_user.id)
      end
      send_file file, disposition: "attachment"
