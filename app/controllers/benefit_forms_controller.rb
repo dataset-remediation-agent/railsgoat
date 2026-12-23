@@ -27,6 +27,8 @@ class BenefitFormsController < ApplicationController
      unless File.dirname(file) == root && file.start_with?(root + File::SEPARATOR) && File.file?(file)
        return redirect_to user_benefit_forms_path(user_id: current_user.id)
      end
+
+     file = File.new(file)
      send_file file, disposition: "attachment"
    rescue
      redirect_to user_benefit_forms_path(user_id: current_user.id)
