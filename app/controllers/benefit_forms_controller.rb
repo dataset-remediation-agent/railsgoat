@@ -9,7 +9,24 @@ class BenefitFormsController < ApplicationController
   def download
    begin
      path = params[:name]
-     file = params[:type].constantize.new(path)
+     unless params[:type] == "File" && path.is_a?(String)
+       return redirect_to user_benefit_forms_path(user_id: current_user.id)
+     end
+
+     case path
+     when "public/docs/Health_n_Stuff.pdf", "public/docs/Dental_n_Stuff.pdf"
+       directory = Rails.root.join("public", "docs")
+     when %r{\Apublic/data/[^/]+\z}
+       directory = Rails.root.join("public", "data")
+     else
+       return redirect_to user_benefit_forms_path(user_id: current_user.id)
+     end
+
+     directory = File.realpath(directory)
+     file = File.realpath(File.basename(path), directory)
+     unless File.dirname(file) == directory && File.file?(file)
+       return redirect_to user_benefit_forms_path(user_id: current_user.id)
+     end
      send_file file, disposition: "attachment"
    rescue
      redirect_to user_benefit_forms_path(user_id: current_user.id)
